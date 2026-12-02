@@ -7,8 +7,8 @@ export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "posi
 export type ButtonSize = "sm" | "md" | "lg";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-brand text-brand-on shadow-glow hover:bg-brand-strong hover:shadow-[0_16px_32px_-12px_rgb(var(--brand)/0.65)] hover:-translate-y-px",
-  secondary: "bg-surface text-ink border border-line-strong shadow-card hover:border-ink-faint/70 hover:bg-surface-2",
+  primary: "bg-brand text-brand-on hover:bg-brand-strong active:scale-[.98]",
+  secondary: "bg-surface text-ink border border-line-strong hover:border-ink-faint/70 hover:bg-surface-2",
   ghost: "text-ink-muted hover:text-ink hover:bg-surface-2",
   danger: "bg-danger text-white hover:opacity-90 dark:text-canvas",
   positive: "bg-positive text-white hover:opacity-90 dark:text-canvas",

@@ -85,7 +85,7 @@ export function RegisterPage() {
           <div className="flex w-full flex-col gap-2 pt-2">
             <Link
               to="/login"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-midnight py-2.5 text-sm font-semibold text-brand hover:opacity-90"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-2.5 text-sm font-semibold text-brand-on hover:opacity-90"
             >
               Go to log in <ArrowRight className="size-4" />
             </Link>
@@ -101,7 +101,7 @@ export function RegisterPage() {
               </div>
               <Link
                 to="/login"
-                className="shrink-0 inline-flex items-center gap-1 rounded-xl bg-midnight px-3 py-1.5 text-xs font-semibold text-brand hover:opacity-90"
+                className="shrink-0 inline-flex items-center gap-1 rounded-xl bg-brand px-3 py-1.5 text-xs font-semibold text-brand-on hover:opacity-90"
               >
                 Use Gmail <ArrowRight className="size-3" />
               </Link>

@@ -115,7 +115,7 @@ export function LoginPage() {
             className={cn(
               "flex items-center justify-center gap-2 rounded-xl py-2 text-xs font-semibold transition-all",
               activeMode === "gmail"
-                ? "bg-midnight text-brand shadow-lift"
+                ? "bg-brand text-brand-on"
                 : "text-ink-muted hover:text-ink"
             )}
           >
@@ -131,7 +131,7 @@ export function LoginPage() {
             className={cn(
               "flex items-center justify-center gap-2 rounded-xl py-2 text-xs font-semibold transition-all",
               activeMode === "password"
-                ? "bg-midnight text-brand shadow-lift"
+                ? "bg-brand text-brand-on"
                 : "text-ink-muted hover:text-ink"
             )}
           >

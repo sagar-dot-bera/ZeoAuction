@@ -9,8 +9,42 @@ import { cn } from "@/lib/cn";
 import { allowMockModeSwitch } from "@/lib/config";
 import { initials } from "@/lib/format";
 import { policy } from "@/lib/policy";
+import { seoForPath, useSeo } from "@/lib/seo";
 import { Logo } from "./Logo";
 import { MockControls } from "./MockControls";
+import { Shapes } from "./Shapes";
+
+/* Scroll state for the navbar: `scrolled` past 16px, `hidden` while scrolling down (shown again on any
+   upward move), `progress` 0..1 of the page. One passive listener, one rAF per frame. */
+function useScrollNav() {
+  const [state, setState] = useState({ scrolled: false, hidden: false, progress: 0 });
+  useEffect(() => {
+    let last = window.scrollY;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const delta = y - last;
+      setState((prev) => {
+        const hidden = y > 160 && delta > 4 ? true : delta < -4 || y <= 160 ? false : prev.hidden;
+        const next = { scrolled: y > 16, hidden, progress: max > 0 ? Math.min(1, y / max) : 0 };
+        return next.scrolled === prev.scrolled && next.hidden === prev.hidden && Math.abs(next.progress - prev.progress) < 0.002 ? prev : next;
+      });
+      if (Math.abs(delta) > 4) last = y;
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    update();
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  return state;
+}
 
 function NavItem({ to, children }: { to: string; children: React.ReactNode }) {
   return (
@@ -91,7 +125,7 @@ function UserMenu() {
         aria-haspopup="menu"
         aria-expanded={open}
       >
-        <span className="grid size-8 place-items-center rounded-full bg-gradient-to-br from-brand to-gold font-display text-[13px] font-bold text-white">
+        <span className="grid size-8 place-items-center rounded-full bg-brand font-display text-[13px] font-bold text-brand-on">
           {initials(user.display_name)}
         </span>
         <span className="hidden max-w-32 truncate text-sm font-medium sm:block">{user.display_name}</span>
@@ -159,26 +193,47 @@ export function AppShell() {
   const { user, status } = useAuth();
   const [menu, setMenu] = useState(false);
   const location = useLocation();
+  const nav = useScrollNav();
+  const seo = seoForPath(location.pathname);
+  useSeo(seo.title, undefined, seo.noindex);
   useEffect(() => {
     setMenu(false);
   }, [location.pathname]);
 
   const links = (
     <>
-      <NavItem to="/auctions">Auctions</NavItem>
-      <NavItem to="/sell">Sell</NavItem>
+      {user?.role !== "ADMIN" && <NavItem to="/auctions">Auctions</NavItem>}
+      {user?.role !== "ADMIN" && <NavItem to="/sell">Sell</NavItem>}
       {user?.role === "ADMIN" && <NavItem to="/admin/kyc">Review queue</NavItem>}
     </>
   );
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="relative isolate flex min-h-dvh flex-col">
+      <Shapes className="fixed -z-10" />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:shadow-lift">
         Skip to content
       </a>
+      <div aria-hidden className="fixed inset-x-0 top-0 z-[60] h-0.5 bg-transparent">
+        <div className="h-full origin-left bg-brand" style={{ transform: `scaleX(${nav.progress})` }} />
+      </div>
       <OfflineBar />
-      <header className="sticky top-0 z-30 border-b border-line/80 bg-canvas/80 backdrop-blur-xl backdrop-saturate-150">
-        <div className="mx-auto flex h-[68px] max-w-page items-center gap-4 px-4 sm:px-6">
+      <header
+        className={cn(
+          "sticky top-0 z-30 text-ink transition-transform duration-300 ease-out",
+          // Over the landing hero (dark band) the bar uses the dark tokens until it turns into the pill.
+          location.pathname === "/" && !nav.scrolled && "dark",
+          nav.hidden && !menu && "-translate-y-full",
+        )}
+      >
+        <div
+          className={cn(
+            "mx-auto flex items-center gap-4 border px-4 transition-all duration-300 ease-out sm:px-6",
+            nav.scrolled
+              ? "mt-3 h-14 max-w-4xl rounded-full border-line bg-surface/80 shadow-lift backdrop-blur-xl"
+              : "mt-0 h-[68px] max-w-page rounded-none border-transparent bg-transparent",
+          )}
+        >
           <Logo />
           <nav className="ml-6 hidden items-center gap-1 md:flex" aria-label="Main">
             {links}
@@ -200,7 +255,7 @@ export function AppShell() {
           </div>
         </div>
         {menu && (
-          <nav className="flex flex-col gap-1 border-t border-line px-4 py-3 md:hidden" aria-label="Mobile">
+          <nav className="mx-4 mt-2 flex flex-col gap-1 rounded-3xl border border-line bg-surface p-3 shadow-lift animate-fade-up md:hidden" aria-label="Mobile">
             {links}
             {status === "signed-out" && (
               <div className="mt-2 grid grid-cols-2 gap-2">
@@ -227,7 +282,7 @@ export function AppShell() {
           </p>
         </div>
       </footer>
-      {allowMockModeSwitch && <MockControls />}
+      {allowMockModeSwitch && new URLSearchParams(location.search).get("demo") === "true" && <MockControls />}
     </div>
   );
 }

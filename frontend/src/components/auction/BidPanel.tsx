@@ -135,9 +135,9 @@ export function BidPanel({ state }: { state: AuctionLive }) {
   const urgent = auction.closes_at ? Date.parse(auction.closes_at) - Date.now() < auction.guard_interval_seconds * 1000 : false;
 
   return (
-    <div className="overflow-hidden rounded-4xl border border-line bg-surface shadow-lift">
+    <div className="overflow-hidden rounded-4xl bg-surface">
       {/* Price */}
-      <div className="bg-wash relative border-b border-line p-6">
+      <div className="bg-wash relative p-6">
         <div className="relative">
           <div className="flex items-center justify-between">
             <p className="eyebrow">{live.price === null ? "Starting price" : "Current bid"}</p>
@@ -158,11 +158,11 @@ export function BidPanel({ state }: { state: AuctionLive }) {
             )}
           </div>
           <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
-            <div className="rounded-2xl bg-surface p-3.5 shadow-card ring-1 ring-line">
+            <div className="rounded-2xl bg-surface p-3.5">
               <dt className="text-xs text-ink-faint">Minimum next bid</dt>
               <dd className="tnum mt-0.5 font-semibold">{formatMoney(live.minNext, currency)}</dd>
             </div>
-            <div className="rounded-2xl bg-surface p-3.5 shadow-card ring-1 ring-line">
+            <div className="rounded-2xl bg-surface p-3.5">
               <dt className="text-xs text-ink-faint">{biddable ? "Ends in" : auction.state === "SCHEDULED" ? "Opens" : "Status"}</dt>
               <dd className={cn("mt-0.5 font-semibold", urgent && biddable && "text-live")}>
                 {biddable && auction.closes_at ? (

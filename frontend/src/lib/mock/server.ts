@@ -5,7 +5,7 @@ import { parseMoney, toMoneyString } from "../money";
 import { BridgeError, paymentBridge, type PaymentBridge } from "../payments/devBridge";
 import { policy } from "../policy";
 import { AadhaarInvalid, readSecureQr } from "./aadhaarQr";
-import { ids, seedState, type MockBid, type MockDocument, type MockFacePlan, type MockOrder, type MockState, type MockSubmission, type MockUser } from "./seed";
+import { ids, seedState, topUpCatalogue, type MockBid, type MockDocument, type MockFacePlan, type MockOrder, type MockState, type MockSubmission, type MockUser } from "./seed";
 
 /**
  * An in-browser simulation of the Plan 1–4 services, used when VITE_USE_MOCKS is on. Routes,
@@ -1207,7 +1207,7 @@ function readBytes(blob: Blob): Promise<Uint8Array> {
 /** State saved before listing photos existed has auctions without an images list. */
 function withImages(state: MockState): MockState {
   for (const auction of state.auctions) auction.images ??= [];
-  return state;
+  return topUpCatalogue(state);
 }
 
 function readDataUrl(file: Blob): Promise<string | null> {

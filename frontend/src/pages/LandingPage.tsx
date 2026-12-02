@@ -1,9 +1,7 @@
 import type { ReactNode } from "react";
-import { ArrowRight, ArrowUpRight, BadgeCheck, EyeOff, Gavel, Hash, Landmark, ReceiptIndianRupee, ShieldCheck, Timer } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/app/auth";
 import { ButtonLink } from "@/components/ui";
-import { categoryIcon } from "@/components/auction/AuctionArt";
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/money";
 import { photoFor } from "@/lib/photos";
@@ -11,6 +9,7 @@ import { duration, policy } from "@/lib/policy";
 import { auctionApi, bidApi, type Auction } from "@/lib/api";
 import { parseMoney, type Cents } from "@/lib/money";
 import { useAsync } from "@/lib/useAsync";
+import { Shapes } from "@/components/layout/Shapes";
 import { RecommendedFeedSection } from "@/components/recommendations/RecommendedFeedSection";
 
 interface Row {
@@ -43,41 +42,37 @@ export function LandingPage() {
 
   return (
     <div className="overflow-x-clip">
-      {/* Hero */}
-      <section className="bg-midnight relative text-white">
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgb(255_255_255/0.04)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.04)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(70%_60%_at_50%_40%,black,transparent)]" aria-hidden />
-        <div className="relative mx-auto grid max-w-page items-center gap-14 px-4 pb-24 pt-16 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pb-32 lg:pt-24">
+      {/* Hero: oversized type on flat color blocks */}
+      <section className="bg-midnight relative -mt-[68px] pt-[68px] text-white">
+        <Shapes tone="night" />
+        <div className="relative mx-auto grid max-w-page items-center gap-14 px-4 pb-24 pt-[40px] sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pb-32">
           <div className="animate-fade-up">
-            <p className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.06] py-1.5 pl-2 pr-4 text-[13px] font-medium text-white/80 backdrop-blur">
-              <span className="relative flex size-2.5 items-center justify-center">
-                <span className="absolute inline-flex size-full animate-live-ping rounded-full bg-brand opacity-70" />
-                <span className="relative inline-flex size-2 rounded-full bg-brand" />
-              </span>
-              Live auctions with buyer-protected escrow
+            <p className="inline-block -rotate-2 bg-[rgb(var(--accent))] px-3 py-1 font-display text-[13px] font-bold uppercase tracking-wider text-night">
+              Live auctions · escrow-protected
             </p>
-            <h1 className="mt-7 text-display font-semibold">
-              Bid live.
+            <h1 className="mt-7 text-display font-bold uppercase">
+              Bid <span className="text-brand">live.</span>
               <br />
-              Know it's <span className="bg-gradient-to-r from-[#ff8a5c] via-[#ffb547] to-[#ffd166] bg-clip-text text-transparent">safe.</span>
+              Know it's
+              <br />
+              <span className="inline-block -rotate-1 bg-[rgb(var(--accent))] px-3 text-night">safe.</span>
             </h1>
             <p className="mt-7 max-w-xl text-lg leading-relaxed text-white/70">
               See who's selling, exactly what you'll pay, and where your money waits until the item arrives, all before you place a single bid.
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-3">
-              <ButtonLink to="/auctions" size="lg" iconRight={<ArrowRight className="size-[18px]" />}>
-                Browse live auctions
-              </ButtonLink>
+              <ButtonLink to="/auctions" size="lg">Browse live auctions →</ButtonLink>
               {!signedIn && (
-                <Link to="/register" className="inline-flex h-[52px] items-center rounded-full border border-white/20 px-7 text-[15px] font-semibold text-white transition-colors hover:bg-white/10">
+                <Link to="/register" className="inline-flex h-[52px] items-center rounded-full border-2 border-white/30 px-7 text-[15px] font-semibold text-white transition-colors hover:bg-white hover:text-night">
                   Create a free account
                 </Link>
               )}
             </div>
 
             <dl className="mt-14 grid max-w-xl grid-cols-3 gap-3">
-              <Stat value={fee} label="flat fee, only if you win" />
-              <Stat value={`${policy.protectionDays} days`} label="buyer protection" />
-              <Stat value={`+${duration(policy.extensionSeconds)}`} label="per last-moment bid" />
+              <Stat value={fee} label="flat fee, only if you win" tone="bg-brand text-brand-on" />
+              <Stat value={`${policy.protectionDays} days`} label="buyer protection" tone="bg-[rgb(var(--accent))] text-night" />
+              <Stat value={`+${duration(policy.extensionSeconds)}`} label="per last-moment bid" tone="bg-white text-night" />
             </dl>
           </div>
 
@@ -85,108 +80,103 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Category strip */}
-      <section className="border-b border-line bg-surface" aria-label="Categories">
-        <div className="relative overflow-hidden py-5 [mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)]">
-          <div className="flex w-max animate-marquee gap-3 hover:[animation-play-state:paused]">
-            {[...CATEGORIES, ...CATEGORIES].map((category, index) => {
-              const Icon = categoryIcon(category);
-              const photo = photoFor("", category);
-              return (
-                <Link
-                  key={`${category}-${index}`}
-                  to="/auctions"
-                  aria-hidden={index >= CATEGORIES.length || undefined}
-                  tabIndex={index >= CATEGORIES.length ? -1 : undefined}
-                  className="group flex items-center gap-3 rounded-full border border-line bg-canvas py-1.5 pl-1.5 pr-5 transition-colors hover:border-brand/40"
-                >
-                  <img src={photo.src} alt="" className="size-10 rounded-full object-cover" loading="lazy" />
-                  <Icon className="size-4 text-ink-faint transition-colors group-hover:text-brand" aria-hidden />
-                  <span className="text-sm font-semibold capitalize">{category}</span>
-                </Link>
-              );
-            })}
-          </div>
+      {/* Category ticker: big outlined words, no pictures */}
+      <section className="overflow-hidden border-y-2 border-ink bg-[rgb(var(--accent))] py-4 text-night" aria-label="Categories">
+        <div className="flex w-max animate-marquee gap-10 hover:[animation-play-state:paused]">
+          {[...CATEGORIES, ...CATEGORIES].map((category, index) => (
+            <Link
+              key={`${category}-${index}`}
+              to="/auctions"
+              aria-hidden={index >= CATEGORIES.length || undefined}
+              tabIndex={index >= CATEGORIES.length ? -1 : undefined}
+              className="font-display text-3xl font-bold uppercase tracking-tight transition-transform hover:-rotate-3 hover:scale-105"
+            >
+              {category} <span aria-hidden className="ml-10 inline-block size-3 rotate-45 bg-night align-middle" />
+            </Link>
+          ))}
         </div>
       </section>
 
-      {/* Recommended For You Section on Home Feed */}
       {signedIn && data && (
         <section className="mx-auto max-w-page px-4 pt-16 sm:px-6">
           <RecommendedFeedSection auctions={data} />
         </section>
       )}
 
-      {/* Safeguards */}
-      <section className="mx-auto max-w-page px-4 py-24 sm:px-6">
+      {/* Safeguards: a bento of flat colored blocks, numbered instead of iconed */}
+      <section className="relative mx-auto max-w-page px-4 py-24 sm:px-6">
         <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr] lg:items-end">
           <div>
-            <p className="eyebrow">Trust, built in</p>
-            <h2 className="mt-3 text-4xl font-semibold leading-[1.02] sm:text-[56px]">Six safeguards, all on the page.</h2>
+            <p className="inline-block rotate-1 bg-ink px-2.5 py-1 text-[13px] font-bold uppercase tracking-wider text-canvas">Trust, built in</p>
+            <h2 className="mt-4 text-5xl font-bold uppercase leading-[0.95] sm:text-[72px]">
+              Six safeguards, <span className="text-brand">all on the page.</span>
+            </h2>
           </div>
           <p className="max-w-lg text-lg leading-relaxed text-ink-muted lg:justify-self-end">
             Most auction sites keep these behind the curtain. Here each one shows up at the moment it matters.
           </p>
         </div>
         <div className="mt-14 grid gap-4 md:grid-cols-6">
-          <Tile className="md:col-span-4" tone="brand" icon={<ReceiptIndianRupee className="size-5" />} title={`${fee} flat fee, shown first`}>
+          <Tile n="01" className="md:col-span-4" tone="brand" title={`${fee} flat fee, shown first`}>
             Added only if you win, and shown with your total before you bid. Losing bidders pay nothing, ever.
             <div className="mt-6 flex flex-wrap gap-2 text-sm">
-              <span className="tnum rounded-full bg-surface px-3 py-1.5 font-semibold shadow-card">Your bid {formatMoney(1_250_000, policy.currency)}</span>
-              <span className="tnum rounded-full bg-surface px-3 py-1.5 font-semibold shadow-card">+ {fee}</span>
-              <span className="tnum rounded-full bg-ink px-3 py-1.5 font-semibold text-canvas">= {formatMoney(1_250_000 + policy.feeCents, policy.currency)}</span>
+              <span className="tnum rounded-full bg-white px-3 py-1.5 font-semibold text-night">Your bid {formatMoney(1_250_000, policy.currency)}</span>
+              <span className="tnum rounded-full bg-white px-3 py-1.5 font-semibold text-night">+ {fee}</span>
+              <span className="tnum rounded-full bg-night px-3 py-1.5 font-semibold text-white">= {formatMoney(1_250_000 + policy.feeCents, policy.currency)}</span>
             </div>
           </Tile>
-          <Tile className="md:col-span-2" tone="positive" icon={<BadgeCheck className="size-5" />} title="Verified sellers">
+          <Tile n="02" className="md:col-span-2" tone="accent" title="Verified sellers">
             Nobody lists before their Aadhaar e-KYC verifies.
           </Tile>
-          <Tile className="md:col-span-2" tone="info" icon={<Landmark className="size-5" />} title="Escrow until delivery">
+          <Tile n="03" className="md:col-span-2" tone="ink" title="Escrow until delivery">
             The seller is paid when you confirm receipt, or {policy.protectionDays} days after shipping with no dispute.
           </Tile>
-          <Tile className="md:col-span-2" tone="gold" icon={<Hash className="size-5" />} title="Server-ordered bids">
+          <Tile n="04" className="md:col-span-2" tone="soft" title="Server-ordered bids">
             The server numbers every accepted bid, so equal bids always resolve the same way.
           </Tile>
-          <Tile className="md:col-span-2" tone="live" icon={<Timer className="size-5" />} title="No last-second sniping">
+          <Tile n="05" className="md:col-span-2" tone="brand" title="No last-second sniping">
             A bid in the final {duration(policy.guardSeconds)} adds {duration(policy.extensionSeconds)}, up to {policy.maxExtensions} times.
           </Tile>
-          <Tile className="md:col-span-6" tone="night" icon={<EyeOff className="size-5" />} title="Privacy by default">
+          <Tile n="06" className="md:col-span-6" tone="accent" title="Privacy by default">
             Bidders appear under per-auction nicknames, and the reserve amount stays private. Your name never shows on a bid list.
           </Tile>
         </div>
       </section>
 
-      {/* How a sale settles */}
-      <section className="border-y border-line bg-surface">
+      {/* How a sale settles: a big-number timeline */}
+      <section className="bg-ink text-canvas">
         <div className="mx-auto max-w-page px-4 py-24 sm:px-6">
-          <div className="max-w-2xl">
-            <p className="eyebrow">From listing to payout</p>
-            <h2 className="mt-3 text-4xl font-semibold leading-[1.02] sm:text-[56px]">How a sale settles.</h2>
-            <p className="mt-5 text-lg leading-relaxed text-ink-muted">
+          <div className="max-w-3xl">
+            <p className="inline-block -rotate-1 bg-[rgb(var(--accent))] px-2.5 py-1 text-[13px] font-bold uppercase tracking-wider text-night">From listing to payout</p>
+            <h2 className="mt-4 text-5xl font-bold uppercase leading-[0.95] sm:text-[72px]">How a sale settles.</h2>
+            <p className="mt-5 text-lg leading-relaxed text-canvas/70">
               The services enforce every step. The screens only show what the server has already decided.
             </p>
           </div>
-          <ol className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ol className="mt-14 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
             {STEPS.map(([title, body], index) => (
-              <li key={title} className="group relative overflow-hidden rounded-3xl border border-line bg-canvas p-6 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lift">
-                <span className={cn("tnum grid size-11 place-items-center rounded-2xl font-display text-lg font-bold", STEP_TONES[index])}>{index + 1}</span>
-                <p className="mt-5 font-display text-xl font-semibold tracking-[-0.015em]">{title}</p>
-                <p className="mt-2 leading-relaxed text-ink-muted">{body}</p>
+              <li key={title} className="group border-t-2 border-canvas/25 py-8 transition-colors hover:border-[rgb(var(--accent))]">
+                <span className="tnum font-display text-7xl font-bold leading-none text-transparent [-webkit-text-stroke:2px_rgb(var(--canvas))] transition-colors group-hover:text-[rgb(var(--accent))] group-hover:[-webkit-text-stroke-color:rgb(var(--accent))]">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <p className="mt-5 font-display text-2xl font-semibold tracking-[-0.015em]">{title}</p>
+                <p className="mt-2 leading-relaxed text-canvas/65">{body}</p>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      {/* Roles */}
+      {/* Roles: tilted photo cards */}
       <section className="mx-auto max-w-page px-4 py-24 sm:px-6">
-        <div className="grid gap-4 md:grid-cols-3">
-          <Role photo={photoFor("", "watches").src} title="Buying" lead="Watch the price move without refreshing.">
+        <div className="grid gap-8 md:grid-cols-3">
+          <Role tilt="-rotate-1" photo={photoFor("", "watches").src} title="Buying" lead="Watch the price move without refreshing.">
             Bids, outbid alerts and extensions arrive as they happen. You only pay if you win.
           </Role>
-          <Role photo={photoFor("", "art").src} title="Selling" lead="Verify once, then list.">
+          <Role tilt="rotate-1 md:mt-8" photo={photoFor("", "art").src} title="Selling" lead="Verify once, then list.">
             Opening an account asks for no documents. To sell, verify with Aadhaar e-KYC, then list and get paid from escrow.
           </Role>
-          <Role photo={photoFor("", "books").src} title="Administering" lead="Every decision leaves a record.">
+          <Role tilt="-rotate-1" photo={photoFor("", "books").src} title="Administering" lead="Every decision leaves a record.">
             Review and approve seller verification submissions directly. Every decision goes to an append-only audit log.
           </Role>
         </div>
@@ -194,19 +184,20 @@ export function LandingPage() {
 
       {/* CTA */}
       <section className="px-4 sm:px-6">
-        <div className="bg-midnight relative mx-auto max-w-page overflow-hidden rounded-4xl px-6 py-16 text-white sm:px-14 sm:py-20">
-          <Gavel className="pointer-events-none absolute -bottom-10 right-6 size-72 -rotate-12 text-white/[0.05]" strokeWidth={1} aria-hidden />
+        <div className="relative mx-auto max-w-page overflow-hidden rounded-4xl bg-brand px-6 py-16 text-brand-on sm:px-14 sm:py-20">
+          <span aria-hidden className="absolute -right-16 -top-16 size-72 rounded-full bg-[rgb(var(--accent))]" />
+          <span aria-hidden className="absolute -bottom-20 right-1/3 size-56 rotate-12 rounded-4xl border-4 border-brand-on/30" />
           <div className="relative flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
             <div>
-              <h2 className="text-4xl font-semibold leading-tight sm:text-[52px]">The next lot is about to open.</h2>
-              <p className="mt-4 max-w-lg text-lg text-white/65">A display name, an email address and a password. That's all it takes to start bidding.</p>
+              <h2 className="text-5xl font-bold uppercase leading-[0.95] sm:text-[68px]">The next lot is about to open.</h2>
+              <p className="mt-4 max-w-lg text-lg text-brand-on/80">A display name, an email address and a password. That's all it takes to start bidding.</p>
             </div>
-            <div className="flex flex-wrap gap-3">
-              <ButtonLink to={signedIn ? "/auctions" : "/register"} size="lg" iconRight={<ArrowRight className="size-[18px]" />}>
-                {signedIn ? "Go to auctions" : "Create account"}
-              </ButtonLink>
+            <div className="flex shrink-0 flex-wrap gap-3">
+              <Link to={signedIn ? "/auctions" : "/register"} className="inline-flex h-[52px] items-center rounded-full bg-brand-on px-7 text-[15px] font-semibold whitespace-nowrap text-brand transition-transform hover:-rotate-2 hover:scale-105">
+                {signedIn ? "Go to auctions" : "Create account"} →
+              </Link>
               {!signedIn && (
-                <Link to="/login" className="inline-flex h-[52px] items-center rounded-full border border-white/20 px-7 text-[15px] font-semibold text-white transition-colors hover:bg-white/10">
+                <Link to="/login" className="inline-flex h-[52px] items-center rounded-full border-2 border-brand-on px-7 text-[15px] font-semibold text-brand-on transition-colors hover:bg-brand-on hover:text-brand">
                   Log in
                 </Link>
               )}
@@ -230,54 +221,43 @@ const STEPS = [
   ["Funds are released", "After you confirm receipt, or the protection window passes with no dispute."],
 ] as const;
 
-const STEP_TONES = [
-  "bg-positive-soft text-positive",
-  "bg-info-soft text-info",
-  "bg-gold-soft text-live",
-  "bg-live-soft text-live",
-  "bg-brand-soft text-brand-ink",
-  "bg-ink text-canvas",
-];
 
-function Stat({ value, label }: { value: string; label: string }) {
+function Stat({ value, label, tone }: { value: string; label: string; tone: string }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.05] p-4 backdrop-blur">
+    <div className={cn("rounded-2xl p-4 transition-transform hover:-rotate-2", tone)}>
       <dt className="sr-only">{label}</dt>
-      <dd className="tnum font-display text-2xl font-semibold tracking-[-0.03em] sm:text-[28px]">{value}</dd>
-      <dd className="mt-1 text-xs leading-snug text-white/55 sm:text-[13px]">{label}</dd>
+      <dd className="tnum font-display text-2xl font-bold tracking-[-0.03em] sm:text-[28px]">{value}</dd>
+      <dd className="mt-1 text-xs font-medium leading-snug opacity-75 sm:text-[13px]">{label}</dd>
     </div>
   );
 }
 
 const TILE_TONES = {
-  brand: "bg-brand-soft [&_.tile-icon]:bg-brand [&_.tile-icon]:text-brand-on",
-  positive: "bg-positive-soft [&_.tile-icon]:bg-positive [&_.tile-icon]:text-white dark:[&_.tile-icon]:text-canvas",
-  info: "bg-info-soft [&_.tile-icon]:bg-info [&_.tile-icon]:text-white dark:[&_.tile-icon]:text-canvas",
-  gold: "bg-gold-soft [&_.tile-icon]:bg-gold [&_.tile-icon]:text-white dark:[&_.tile-icon]:text-canvas",
-  live: "bg-live-soft [&_.tile-icon]:bg-live [&_.tile-icon]:text-white dark:[&_.tile-icon]:text-canvas",
-  night: "bg-midnight text-white ring-1 ring-inset ring-white/10 [&_.tile-body]:text-white/65 [&_.tile-icon]:bg-white/10 [&_.tile-icon]:text-white",
+  brand: "bg-brand text-brand-on [&_.tile-body]:text-brand-on/80",
+  accent: "bg-[rgb(var(--accent))] text-night [&_.tile-body]:text-night/75",
+  ink: "bg-ink text-canvas [&_.tile-body]:text-canvas/70",
+  soft: "bg-surface-2 text-ink",
 } as const;
 
-function Tile({ tone, icon, title, className, children }: { tone: keyof typeof TILE_TONES; icon: ReactNode; title: string; className?: string; children: ReactNode }) {
+function Tile({ tone, n, title, className, children }: { tone: keyof typeof TILE_TONES; n: string; title: string; className?: string; children: ReactNode }) {
   return (
-    <div className={cn("rounded-3xl p-7 transition-transform duration-300 hover:-translate-y-0.5", TILE_TONES[tone], className)}>
-      <span className="tile-icon grid size-11 place-items-center rounded-2xl">{icon}</span>
-      <h3 className="mt-6 text-2xl font-semibold tracking-[-0.02em]">{title}</h3>
+    <div className={cn("rounded-3xl p-7 transition-transform duration-300 hover:-translate-y-1 hover:-rotate-[0.6deg]", TILE_TONES[tone], className)}>
+      <span className="tnum font-display text-5xl font-bold leading-none opacity-40">{n}</span>
+      <h3 className="mt-8 text-2xl font-bold tracking-[-0.02em]">{title}</h3>
       <div className="tile-body mt-2 max-w-xl leading-relaxed text-ink-muted">{children}</div>
     </div>
   );
 }
 
-function Role({ photo, title, lead, children }: { photo: string; title: string; lead: string; children: ReactNode }) {
+function Role({ photo, title, lead, tilt, children }: { photo: string; title: string; lead: string; tilt: string; children: ReactNode }) {
   return (
-    <div className="group overflow-hidden rounded-3xl border border-line bg-surface shadow-card">
-      <div className="relative h-44 overflow-hidden">
-        <img src={photo} alt="" loading="lazy" className="size-full object-cover transition-transform duration-700 group-hover:scale-105" />
-        <div className="absolute inset-0 bg-gradient-to-t from-night/70 to-transparent" aria-hidden />
-        <span className="absolute bottom-4 left-5 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-[rgb(14_18_38)]">{title}</span>
+    <div className={cn("group overflow-hidden rounded-3xl bg-surface transition-transform duration-300 hover:rotate-0", tilt)}>
+      <div className="relative h-48 overflow-hidden">
+        <img src={photo} alt="" loading="lazy" className="size-full object-cover grayscale transition duration-500 group-hover:scale-105 group-hover:grayscale-0" />
+        <span className="absolute bottom-4 left-5 bg-[rgb(var(--accent))] px-3 py-1 font-display text-sm font-bold uppercase tracking-wide text-night">{title}</span>
       </div>
       <div className="p-6">
-        <h3 className="text-xl font-semibold leading-snug tracking-[-0.015em]">{lead}</h3>
+        <h3 className="text-xl font-bold leading-snug tracking-[-0.015em]">{lead}</h3>
         <p className="mt-2 leading-relaxed text-ink-muted">{children}</p>
       </div>
     </div>
@@ -288,8 +268,8 @@ function Role({ photo, title, lead, children }: { photo: string; title: string; 
 function HeroCollage() {
   const bid = 120_000;
   const tiles = [
-    { category: "watches", label: "Watches", className: "left-0 top-6 w-[46%] -rotate-[5deg]" },
-    { category: "cameras", label: "Cameras", className: "right-0 top-0 w-[50%] rotate-[4deg]" },
+    { category: "watches", label: "Watches", className: "left-0 top-6 w-[46%] -rotate-[6deg]" },
+    { category: "cameras", label: "Cameras", className: "right-0 top-0 w-[50%] rotate-[5deg]" },
     { category: "jewelry", label: "Jewellery", className: "bottom-0 left-[2%] w-[40%] rotate-[3deg]" },
   ];
   return (
@@ -297,39 +277,33 @@ function HeroCollage() {
       {tiles.map((tile) => {
         const photo = photoFor("", tile.category);
         return (
-          <div key={tile.category} className={cn("absolute overflow-hidden rounded-3xl border border-white/10 bg-night-2 shadow-float transition-transform duration-500 hover:rotate-0", tile.className)}>
+          <div key={tile.category} className={cn("absolute overflow-hidden rounded-3xl border-4 border-white bg-night-2 transition-transform duration-500 hover:rotate-0", tile.className)}>
             <img src={photo.src} alt="" className="aspect-[4/5] w-full object-cover" />
-            <span className="absolute left-3 top-3 rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur">{tile.label}</span>
+            <span className="absolute left-3 top-3 bg-[rgb(var(--accent))] px-2.5 py-1 text-[11px] font-bold uppercase text-night">{tile.label}</span>
           </div>
         );
       })}
 
-      <div className="absolute bottom-[6%] right-0 w-[60%] min-w-[250px] animate-float rounded-3xl border border-line bg-surface p-5 text-ink shadow-float">
+      <div className="absolute bottom-[6%] right-0 w-[60%] min-w-[250px] animate-float rounded-3xl border border-line-strong bg-surface p-5 text-ink shadow-float">
         <div className="flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-2.5 py-1 text-xs font-bold text-brand-ink">
-            <span className="size-1.5 rounded-full bg-brand" /> Live
+          <span className="inline-flex items-center gap-1.5 bg-brand px-2.5 py-1 text-xs font-bold uppercase text-brand-on">
+            <span className="size-1.5 animate-pulse rounded-full bg-brand-on" /> Live
           </span>
           <span className="text-[11px] font-medium text-ink-faint">Illustration</span>
         </div>
         <p className="mt-3 font-display text-lg font-semibold leading-snug tracking-[-0.015em]">Rangefinder camera, 1957</p>
         <p className="mt-3 text-xs font-medium text-ink-faint">Current bid</p>
-        <p className="tnum font-display text-[40px] font-semibold leading-none tracking-[-0.04em]">{formatMoney(bid, policy.currency)}</p>
+        <p className="tnum font-display text-[40px] font-bold leading-none tracking-[-0.04em]">{formatMoney(bid, policy.currency)}</p>
         <div className="mt-4 space-y-1.5 rounded-2xl bg-surface-2 p-3 text-[13px]">
           <Row label="Flat fee if you win" value={`+ ${fee}`} />
           <Row label="Total if you win" value={formatMoney(bid + 1_000 + policy.feeCents, policy.currency)} strong />
         </div>
-        <div className="mt-3 flex items-center justify-between text-xs text-ink-muted">
-          <span className="inline-flex items-center gap-1.5"><ShieldCheck className="size-3.5 text-positive" /> Verified seller</span>
-          <span className="inline-flex items-center gap-1 font-semibold text-brand-ink">Bid <ArrowUpRight className="size-3.5" /></span>
-        </div>
+        <p className="mt-3 text-xs text-ink-muted">Verified seller · <span className="font-semibold text-ink underline">Bid →</span></p>
       </div>
 
-      <div className="absolute left-[16%] top-[-3%] z-10 hidden items-center gap-3 rounded-2xl border border-white/10 bg-white/10 p-3 pr-4 text-white shadow-float backdrop-blur-md sm:flex">
-        <span className="grid size-9 place-items-center rounded-xl bg-positive text-white dark:text-canvas"><Hash className="size-4" /></span>
-        <div className="text-xs">
-          <p className="font-semibold">Bid #0142 accepted</p>
-          <p className="text-white/60">Sequenced by the server</p>
-        </div>
+      <div className="absolute left-[16%] top-[-3%] z-10 hidden -rotate-2 bg-[rgb(var(--accent))] p-3 pr-4 text-night sm:block">
+        <p className="text-xs font-bold uppercase">Bid #0142 accepted</p>
+        <p className="text-xs opacity-70">Sequenced by the server</p>
       </div>
     </div>
   );

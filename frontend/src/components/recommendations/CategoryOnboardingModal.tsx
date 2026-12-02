@@ -115,7 +115,7 @@ export function CategoryOnboardingModal({ forcedOpen, onClose }: Props = {}) {
       size="lg"
       title={
         <div className="flex items-center gap-2.5">
-          <div className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-brand to-gold text-white shadow-lift">
+          <div className="grid size-9 place-items-center rounded-xl bg-brand text-brand-on">
             <Sparkles className="size-5" />
           </div>
           <div>
@@ -175,7 +175,7 @@ export function CategoryOnboardingModal({ forcedOpen, onClose }: Props = {}) {
                   className={cn(
                     "grid size-10 shrink-0 place-items-center rounded-xl transition-colors",
                     isChecked
-                      ? "bg-brand text-white shadow-lift"
+                      ? "bg-brand text-brand-on"
                       : "bg-surface-2 text-ink-muted group-hover:text-ink"
                   )}
                 >
@@ -190,7 +190,7 @@ export function CategoryOnboardingModal({ forcedOpen, onClose }: Props = {}) {
                       className={cn(
                         "grid size-5 place-items-center rounded-full border transition-all",
                         isChecked
-                          ? "border-brand bg-brand text-white"
+                          ? "border-brand bg-brand text-brand-on"
                           : "border-line-strong bg-canvas"
                       )}
                     >

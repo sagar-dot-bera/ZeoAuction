@@ -11,7 +11,7 @@ export function AuthLayout({ title, subtitle, children, footer }: { title: strin
     <div className="mx-auto grid min-h-[calc(100dvh-10rem)] max-w-page items-stretch gap-10 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:py-14">
       <div className="flex flex-col justify-center">
         <div className="mx-auto w-full max-w-sm animate-fade-up">
-          <h1 className="text-[44px] font-semibold leading-[1.02] tracking-[-0.035em]">{title}</h1>
+          <h1 className="text-[44px] font-bold uppercase leading-[0.98] tracking-[-0.03em]">{title}</h1>
           <p className="mt-3 text-[15px] leading-relaxed text-ink-muted">{subtitle}</p>
           <div className="mt-8">{children}</div>
           <div className="mt-8 text-center text-sm text-ink-muted">{footer}</div>
@@ -19,9 +19,9 @@ export function AuthLayout({ title, subtitle, children, footer }: { title: strin
       </div>
       <aside className="bg-midnight relative hidden overflow-hidden rounded-4xl text-white shadow-float lg:flex lg:flex-col lg:justify-end">
         <img src={photo.src} alt="" className="absolute inset-0 size-full object-cover opacity-60 mix-blend-luminosity" />
-        <div className="absolute inset-0 bg-gradient-to-t from-night via-night/70 to-night/10" aria-hidden />
+        <div className="absolute inset-0 bg-night/75" aria-hidden />
         <div className="relative p-10">
-          <p className="font-display text-[42px] font-semibold leading-[1.02] tracking-[-0.035em]">
+          <p className="font-display text-[42px] font-bold uppercase leading-[0.98] tracking-[-0.03em]">
             Every safeguard,
             <br />
             <span className="text-brand">visible before you bid.</span>
