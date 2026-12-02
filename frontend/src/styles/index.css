@@ -2,26 +2,28 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Design tokens: "Evening sale". Midnight ink, persimmon for the hammer, emerald, cobalt and saffron
-   as supporting colors. Space-separated RGB channels so Tailwind can apply alpha.
+/* Design tokens: flat and minimal. Neutral canvas, teal as the primary accent with sand as the second, emerald, cobalt and
+   saffron for status only. Space-separated RGB channels so Tailwind can apply alpha.
    Text pairs are checked for 4.5:1 in both themes. */
 @layer base {
   :root {
     color-scheme: light;
-    --canvas: 244 245 249;
+    --canvas: 250 250 250;
     --surface: 255 255 255;
-    --surface-2: 236 238 245;
-    --surface-3: 224 227 238;
-    --ink: 14 18 38;
-    --ink-muted: 70 76 102;
-    --ink-faint: 100 106 132;
-    --line: 226 229 239;
-    --line-strong: 204 209 224;
-    --brand: 206 68 22;
-    --brand-strong: 172 52 14;
-    --brand-soft: 255 233 222;
-    --brand-ink: 184 56 18;
+    --surface-2: 242 242 243;
+    --surface-3: 230 230 232;
+    --ink: 10 10 12;
+    --ink-muted: 82 82 91;
+    --ink-faint: 110 110 120;
+    --line: 232 232 235;
+    --line-strong: 210 210 215;
+    --brand: 15 118 110;
+    --brand-strong: 17 94 89;
+    --brand-soft: 204 251 241;
+    --brand-ink: 15 118 110;
     --on-brand: 255 255 255;
+    --accent: 232 220 196;
+    --accent-soft: 245 240 228;
     --positive: 4 120 87;
     --positive-soft: 216 243 232;
     --live: 166 77 6;
@@ -32,28 +34,30 @@
     --info-soft: 224 232 255;
     --gold: 202 138 4;
     --gold-soft: 254 243 199;
-    --shadow: 14 18 38;
-    /* The midnight band used by the hero, auth panel and footer; the same in both themes. */
-    --night: 12 15 34;
-    --night-2: 22 26 52;
+    --shadow: 10 10 12;
+    /* The flat dark band used by the hero, auth panel and footer; the same in both themes. */
+    --night: 10 10 12;
+    --night-2: 22 22 26;
   }
 
   .dark {
     color-scheme: dark;
-    --canvas: 9 11 24;
-    --surface: 17 20 38;
-    --surface-2: 25 29 52;
-    --surface-3: 36 41 68;
-    --ink: 236 238 246;
-    --ink-muted: 168 174 198;
-    --ink-faint: 132 138 166;
-    --line: 34 39 64;
-    --line-strong: 52 58 90;
-    --brand: 255 118 72;
-    --brand-strong: 255 145 108;
-    --brand-soft: 64 26 14;
-    --brand-ink: 255 140 102;
-    --on-brand: 26 8 2;
+    --canvas: 9 9 11;
+    --surface: 18 18 21;
+    --surface-2: 27 27 31;
+    --surface-3: 40 40 46;
+    --ink: 240 240 243;
+    --ink-muted: 170 170 180;
+    --ink-faint: 134 134 145;
+    --line: 36 36 42;
+    --line-strong: 56 56 64;
+    --brand: 45 212 191;
+    --brand-strong: 94 234 212;
+    --brand-soft: 8 51 46;
+    --brand-ink: 45 212 191;
+    --on-brand: 10 10 12;
+    --accent: 232 220 196;
+    --accent-soft: 40 36 28;
     --positive: 52 211 153;
     --positive-soft: 10 48 38;
     --live: 251 176 60;
@@ -65,8 +69,8 @@
     --gold: 250 204 21;
     --gold-soft: 58 46 8;
     --shadow: 0 0 0;
-    --night: 5 6 16;
-    --night-2: 17 20 38;
+    --night: 5 5 7;
+    --night-2: 18 18 21;
   }
 
   html {
@@ -111,22 +115,32 @@
   .hairline {
     @apply border-line;
   }
-  /* The midnight band: a deep ink field lit by two soft color pools. */
+  /* Flat dark band (hero, auth panel, footer). No gradients: depth comes from the abstract shapes. */
   .bg-midnight {
     background-color: rgb(var(--night));
-    background-image:
-      radial-gradient(60% 80% at 85% 10%, rgb(206 68 22 / 0.28), transparent 60%),
-      radial-gradient(50% 70% at 0% 100%, rgb(37 82 214 / 0.28), transparent 60%);
   }
-  /* A brand-tinted wash for headers of panels and pages. */
+  /* A flat brand tint for panel headers. */
   .bg-wash {
-    background-image:
-      radial-gradient(80% 120% at 100% 0%, rgb(var(--brand) / 0.09), transparent 60%),
-      radial-gradient(70% 110% at 0% 100%, rgb(var(--info) / 0.07), transparent 60%);
+    background-color: rgb(var(--brand) / 0.06);
   }
   .skeleton {
-    background: linear-gradient(90deg, rgb(var(--surface-2)), rgb(var(--surface-3)), rgb(var(--surface-2)));
-    background-size: 200% 100%;
-    @apply animate-shimmer rounded-lg;
+    background-color: rgb(var(--surface-2));
+    @apply animate-pulse rounded-lg;
   }
 }
+
+/* Background shape motion. Defined here (not in the Tailwind config) so it hot-reloads. */
+@keyframes shape-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(var(--r, 0deg)); }
+  50% { transform: translate3d(28px, -34px, 0) rotate(calc(var(--r, 0deg) + 12deg)); }
+}
+@keyframes shape-spin {
+  to { transform: rotate(calc(var(--r, 0deg) + 360deg)); }
+}
+@keyframes shape-bob {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-26px) scale(1.08); }
+}
+.shape-drift { animation: shape-drift 12s ease-in-out infinite; }
+.shape-spin { animation: shape-spin 40s linear infinite; }
+.shape-bob { animation: shape-bob 7s ease-in-out infinite; }

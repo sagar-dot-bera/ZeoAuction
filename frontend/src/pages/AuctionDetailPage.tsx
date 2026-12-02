@@ -17,6 +17,7 @@ import { BidPanel } from "@/components/auction/BidPanel";
 import { ReconnectBanner } from "@/components/auction/ReconnectBanner";
 import { useAuctionLive } from "@/components/auction/useAuctionLive";
 import { SellerAuctionActions } from "@/components/auction/SellerAuctionActions";
+import { useSeo } from "@/lib/seo";
 import { SettlementPanel } from "@/components/auction/SettlementPanel";
 
 export function AuctionDetailPage() {
@@ -47,6 +48,7 @@ function AuctionDetail({ auction: initial, bids: initialBids }: { auction: Aucti
   const state = useAuctionLive(initial, initialBids);
   const { auction, bids } = state;
   const { user } = useAuth();
+  useSeo(auction.title, (auction.description || `Bid live on ${auction.title}.`).slice(0, 155));
   const isSeller = user?.user_id === auction.seller_id;
   const reserve = auction.reserve_price ? parseMoney(auction.reserve_price) : null;
   const reserveMet = reserve === null || (state.live.price !== null && state.live.price >= reserve);
@@ -59,7 +61,7 @@ function AuctionDetail({ auction: initial, bids: initialBids }: { auction: Aucti
 
   return (
     <div className="mx-auto max-w-page px-4 pb-20 pt-6 sm:px-6">
-      <Link to="/auctions" className="inline-flex items-center gap-1.5 rounded-lg text-sm text-ink-muted hover:text-ink">
+      <Link to="/auctions" className="inline-flex items-center gap-1.5 bg-[rgb(var(--accent))] px-3 py-1.5 text-sm font-bold uppercase tracking-wide text-night transition-transform hover:-rotate-2">
         <ArrowLeft className="size-4" aria-hidden /> All auctions
       </Link>
 
@@ -71,7 +73,7 @@ function AuctionDetail({ auction: initial, bids: initialBids }: { auction: Aucti
       <div className="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-x-10">
         <div className="min-w-0 space-y-8 lg:col-start-1">
           <figure>
-            <div className="overflow-hidden rounded-4xl border border-line shadow-lift">
+            <div className="overflow-hidden rounded-4xl">
               <AuctionArt
                 id={auction.auction_id} category={auction.category} size="lg" priority className="aspect-[16/9]"
                 src={current?.url} alt={current ? `${auction.title}, photo ${shown + 1} of ${images.length}` : undefined}
@@ -88,7 +90,7 @@ function AuctionDetail({ auction: initial, bids: initialBids }: { auction: Aucti
                     aria-pressed={current?.image_id === image.image_id}
                     className={cn(
                       "size-16 shrink-0 overflow-hidden rounded-xl border-2 transition-colors sm:size-20",
-                      current?.image_id === image.image_id ? "border-brand" : "border-transparent opacity-75 hover:opacity-100",
+                      current?.image_id === image.image_id ? "border-brand -rotate-3" : "border-transparent opacity-75 hover:opacity-100",
                     )}
                   >
                     <img src={image.url} alt="" className="size-full object-cover" />
@@ -120,7 +122,7 @@ function AuctionDetail({ auction: initial, bids: initialBids }: { auction: Aucti
               )}
               {extended && <Badge tone="live" icon={<Timer className="size-3" aria-hidden />}>Extended ×{auction.extension_count}</Badge>}
             </div>
-            <h1 className="mt-5 text-[36px] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-[54px]">{auction.title}</h1>
+            <h1 className="mt-5 text-[38px] font-bold uppercase leading-[0.98] tracking-[-0.03em] sm:text-[64px]">{auction.title}</h1>
             <p className="mt-4 max-w-3xl whitespace-pre-line text-[15px] leading-relaxed text-ink-muted">{auction.description || "No description."}</p>
           </header>
         </div>
@@ -150,7 +152,7 @@ function AuctionDetail({ auction: initial, bids: initialBids }: { auction: Aucti
 
           {/* Safeguards: visible at the moment they matter. */}
           <section aria-labelledby="safeguards">
-            <h2 id="safeguards" className="text-2xl font-semibold">How this auction protects you</h2>
+            <h2 id="safeguards" className="text-3xl font-bold uppercase tracking-tight">How this auction protects you</h2>
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               <Safeguard icon={<BadgeCheck className="size-5" />} title="Verified seller">
                 Only sellers verified through Aadhaar e-KYC can list. Their identity details are never shown to buyers.
@@ -169,7 +171,7 @@ function AuctionDetail({ auction: initial, bids: initialBids }: { auction: Aucti
 
           <section aria-labelledby="history">
             <div className="flex items-end justify-between">
-              <h2 id="history" className="text-2xl font-semibold">Bid history</h2>
+              <h2 id="history" className="text-3xl font-bold uppercase tracking-tight">Bid history</h2>
               <p className="text-sm text-ink-faint">{bids.total} {bids.total === 1 ? "bid" : "bids"} · bidders shown by nickname</p>
             </div>
             <div className="mt-4">
@@ -177,8 +179,8 @@ function AuctionDetail({ auction: initial, bids: initialBids }: { auction: Aucti
             </div>
           </section>
 
-          <section aria-labelledby="details" className="rounded-3xl border border-line bg-surface p-6 shadow-card">
-            <h2 id="details" className="text-xl font-semibold">Listing details</h2>
+          <section aria-labelledby="details" className="rounded-3xl bg-surface p-6">
+            <h2 id="details" className="text-2xl font-bold uppercase tracking-tight">Listing details</h2>
             <dl className="mt-3 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
               <Detail icon={<CalendarClock className="size-4" />} label="Opens" value={formatDateTime(auction.opens_at)} />
               <Detail icon={<CalendarClock className="size-4" />} label={extended ? "Closes (extended)" : "Closes"} value={formatDateTime(auction.closes_at)} />
@@ -196,8 +198,8 @@ function AuctionDetail({ auction: initial, bids: initialBids }: { auction: Aucti
 
 function Safeguard({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
-    <div className="flex gap-3.5 rounded-3xl border border-line bg-surface p-5 shadow-card">
-      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-positive-soft text-positive">{icon}</span>
+    <div className="flex gap-3.5 rounded-3xl bg-surface p-5 transition-transform hover:-translate-y-1 hover:-rotate-[0.6deg]">
+      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand text-brand-on">{icon}</span>
       <div>
         <p className="font-display text-[17px] font-semibold tracking-[-0.01em]">{title}</p>
         <p className="mt-0.5 text-[13px] leading-relaxed text-ink-muted">{children}</p>

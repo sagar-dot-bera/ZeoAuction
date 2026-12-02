@@ -85,7 +85,7 @@ export function PhotoPicker({ files, onChange, disabled, locked, error }: Props)
                 <X className="size-4" />
               </button>
             )}
-            <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/60 to-transparent px-2 pb-1.5 pt-4 text-2xs text-white">
+            <span className="absolute inset-x-0 bottom-0 truncate bg-black/55 px-2 py-1 text-2xs text-white">
               {formatBytes(file.size)}
             </span>
           </li>

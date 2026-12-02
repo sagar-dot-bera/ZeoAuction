@@ -68,8 +68,8 @@ function Review({ submission, onChange }: { submission: AdminSubmission; onChang
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="eyebrow">Submission</p>
-            <h1 className="mt-1 font-mono text-2xl font-semibold tracking-[-0.02em]">KYC-{shortId(submission.submission_id)}</h1>
+            <p className="inline-block -rotate-1 bg-[rgb(var(--accent))] px-2.5 py-1 text-[13px] font-bold uppercase tracking-wider text-night">Submission</p>
+            <h1 className="mt-2 font-mono text-3xl font-bold tracking-[-0.02em]">KYC-{shortId(submission.submission_id)}</h1>
           </div>
           <KycBadge status={s} />
         </div>

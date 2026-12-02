@@ -75,7 +75,7 @@ export function AuctionsPage() {
         return states.length === 0 || states.includes(r.auction.state);
       })
       .filter((r) => !category || r.auction.category === category)
-      .filter((r) => !q || r.auction.title.toLowerCase().includes(q) || r.auction.description.toLowerCase().includes(q))
+      .filter((r) => !q || [r.auction.title, r.auction.description, r.auction.category].some((t) => t.toLowerCase().includes(q)))
       .sort((a, b) => Date.parse(a.auction.closes_at ?? "9999") - Date.parse(b.auction.closes_at ?? "9999"));
   }, [data, filter, filters, favCategories, query, category]);
 
@@ -100,7 +100,7 @@ export function AuctionsPage() {
       />
 
       <div className="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex gap-1 overflow-x-auto rounded-full border border-line bg-surface p-1 shadow-card" role="tablist" aria-label="Auction status">
+        <div className="flex gap-1 overflow-x-auto rounded-full bg-surface p-1" role="tablist" aria-label="Auction status">
           {filters.map((f) => (
             <button
               key={f.id}
@@ -109,17 +109,17 @@ export function AuctionsPage() {
               onClick={() => setFilter(f.id)}
               className={cn(
                 "flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors",
-                filter === f.id ? "bg-ink text-canvas" : "text-ink-muted hover:bg-surface-2 hover:text-ink",
+                filter === f.id ? "bg-brand text-brand-on" : "text-ink-muted hover:bg-surface-2 hover:text-ink",
               )}
             >
-              {f.id === "recommended" && <Sparkles className="size-3.5 text-brand" />}
+              {f.id === "recommended" && <Sparkles className="size-3.5 text-brand-ink" />}
               {f.id === "live" && <span className="size-2 rounded-full bg-brand" />}
               {f.label}
               {data && (
                 <span
                   className={cn(
                     "tnum rounded-full px-1.5 text-xs",
-                    filter === f.id ? "bg-canvas/20 text-canvas" : "bg-surface-2 text-ink-faint",
+                    filter === f.id ? "bg-brand-on/20 text-brand-on" : "bg-surface-2 text-ink-faint",
                   )}
                 >
                   {counts[f.id] ?? 0}
@@ -158,7 +158,7 @@ export function AuctionsPage() {
       )}
 
       {filter === "recommended" && favCategories.length > 0 && (
-        <div className="mt-4 flex items-center justify-between rounded-2xl border border-brand/20 bg-brand-soft/40 px-4 py-2.5 text-xs text-brand-ink">
+        <div className="mt-4 flex items-center justify-between rounded-2xl bg-brand-soft px-4 py-2.5 text-xs text-brand-ink">
           <span>
             ✨ Showing recommendations based on your favorite categories:{" "}
             <strong>{favCategories.map((c) => titleCase(c)).join(", ")}</strong>
@@ -166,7 +166,7 @@ export function AuctionsPage() {
           <button
             type="button"
             onClick={() => setOnboardingOpen(true)}
-            className="underline font-semibold hover:text-brand"
+            className="underline font-semibold hover:text-brand-ink"
           >
             Edit
           </button>
@@ -228,7 +228,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
       aria-pressed={active}
       className={cn(
         "rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition-colors",
-        active ? "border-brand bg-brand-soft text-brand-ink" : "border-line bg-surface text-ink-muted hover:border-line-strong hover:text-ink",
+        active ? "border-brand bg-brand text-brand-on" : "border-line bg-surface text-ink-muted hover:-rotate-2 hover:border-ink hover:text-ink",
       )}
     >
       {children}

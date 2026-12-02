@@ -1,5 +1,4 @@
 import { useState, useMemo } from "react";
-import { Sparkles, SlidersHorizontal, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/app/auth";
 import { AuctionCard } from "@/components/auction/AuctionCard";
@@ -47,12 +46,10 @@ export function RecommendedFeedSection({
   if (favoriteCategories.length === 0) {
     return (
       <>
-        <div className="relative overflow-hidden rounded-3xl border border-line bg-gradient-to-r from-brand/10 via-surface to-gold/10 p-6 sm:p-8">
+        <div className="relative overflow-hidden rounded-3xl border border-line bg-surface p-6 sm:p-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-4">
-              <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand to-gold text-white shadow-lift">
-                <Sparkles className="size-6" />
-              </div>
+              <span aria-hidden className="mt-1 size-3 shrink-0 rotate-45 bg-[rgb(var(--accent))]" />
               <div>
                 <h3 className="font-display text-xl font-bold text-ink">
                   Personalize Your Auction Feed
@@ -65,7 +62,6 @@ export function RecommendedFeedSection({
             <Button
               onClick={() => setModalOpen(true)}
               className="shrink-0 font-semibold"
-              iconRight={<SlidersHorizontal className="size-4" />}
             >
               Choose Interests
             </Button>
@@ -84,7 +80,6 @@ export function RecommendedFeedSection({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="inline-flex items-center gap-1.5 rounded-full border border-brand/20 bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-ink">
-            <Sparkles className="size-3.5" />
             <span>Curated For You</span>
           </div>
           <h2 className="mt-2.5 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
@@ -103,7 +98,6 @@ export function RecommendedFeedSection({
             variant="secondary"
             size="sm"
             onClick={() => setModalOpen(true)}
-            icon={<SlidersHorizontal className="size-3.5" />}
           >
             Customize
           </Button>
@@ -111,7 +105,7 @@ export function RecommendedFeedSection({
             to="/auctions"
             className="inline-flex items-center gap-1 text-xs font-semibold text-brand-ink hover:underline sm:hidden"
           >
-            View all <ArrowRight className="size-3.5" />
+            View all →
           </Link>
         </div>
       </div>

@@ -174,21 +174,67 @@ const catalogue: CatalogueItem[] = [
   },
 ];
 
-export function seedState(now = Date.now()): MockState {
-  const created = iso(now - 30 * 24 * 60 * MIN);
-  const users: MockUser[] = [
-    user(ids.admin, "admin@zeo.local", "Dev Admin", "ADMIN", "NOT_SUBMITTED", created),
-    user(ids.seller, "seller@zeo.local", "Verified Seller", "USER", "VERIFIED", created),
-    user(ids.unverified, "unverified@zeo.local", "Unverified Seller", "USER", "NOT_SUBMITTED", created),
-    user(ids.buyer1, "buyer1@zeo.local", "Buyer One", "USER", "NOT_SUBMITTED", created),
-    user(ids.buyer2, "buyer2@zeo.local", "Buyer Two", "USER", "NOT_SUBMITTED", created),
-    user(ids.pending, "pending@zeo.local", "Pending Seller", "USER", "UNDER_REVIEW", created),
-    ...ids.bots.map((id, i) => user(id, `bot${i + 1}@zeo.local`, `Simulated bidder ${i + 1}`, "USER", "NOT_SUBMITTED", created)),
-  ];
 
+const DAY = 24 * 60;
+const open = (n: number, title: string, description: string, category: string, start: number, reserve: number | null, closesIn: number, bids: number[] = []): CatalogueItem => ({
+  id: `00000000-0000-4000-8000-000000000${n}`, title, description: `Synthetic demo listing. ${description}`, category,
+  start, reserve, opensIn: -180, closesIn, state: "OPEN", bids,
+});
+const soon = (n: number, title: string, description: string, category: string, start: number, reserve: number | null, opensIn: number): CatalogueItem => ({
+  id: `00000000-0000-4000-8000-000000000${n}`, title, description: `Synthetic demo listing. ${description}`, category,
+  start, reserve, opensIn, closesIn: opensIn + 3 * DAY, state: "SCHEDULED",
+});
+const done = (n: number, title: string, description: string, category: string, start: number, bids: number[]): CatalogueItem => ({
+  id: `00000000-0000-4000-8000-000000000${n}`, title, description: `Synthetic demo listing. ${description}`, category,
+  start, reserve: null, opensIn: -4 * DAY, closesIn: -DAY, state: "CLOSED", bids,
+});
+
+/** More listings so search, category chips and every status tab have something to show. */
+const moreCatalogue: CatalogueItem[] = [
+  // cameras
+  open(209, "Instant film camera, 1980s", "Folding instant camera in working order, new battery pack fitted. Great for collectors.", "cameras", 450_000, null, 5 * 60, [450_000, 470_000]),
+  open(210, "Medium format twin-lens reflex", "Twin-lens reflex with waist-level finder, clean glass, recent shutter service.", "cameras", 2_200_000, 2_800_000, 2 * DAY + 120, [2_200_000, 2_300_000, 2_450_000]),
+  soon(211, "Pocket 35mm point-and-shoot", "Compact film camera with sharp prime lens and flash. Tested with one roll.", "cameras", 300_000, null, 90),
+  done(212, "Vintage cine camera, 8 mm", "Wind-up cine camera with leather case. Display piece, lens is clear.", "cameras", 600_000, [600_000, 640_000, 700_000]),
+  // watches
+  open(213, "Hand-wound dress watch, steel", "Slim 36 mm case, silver dial, leather strap. Keeps good time, serviced this year.", "watches", 1_800_000, 2_200_000, 3 * 60 + 30, [1_800_000, 1_850_000, 1_950_000, 2_000_000]),
+  open(214, "Quartz field watch, canvas strap", "Rugged 40 mm field watch with luminous hands and a spare strap. Barely worn.", "watches", 350_000, null, 2 * DAY, [350_000]),
+  soon(215, "Pocket watch with chain", "Silver-plated open-face pocket watch with a fob chain. Winds and runs.", "watches", 800_000, 1_000_000, 4 * 60),
+  done(216, "Chronograph with leather strap", "Two-register chronograph, steel case, box included. Light wear on the clasp.", "watches", 1_200_000, [1_200_000, 1_300_000, 1_450_000, 1_500_000]),
+  // jewelry
+  open(217, "Gold-plated hoop earrings", "Polished hoops with secure clasps. Lightweight and hallmarked, in a gift box.", "jewelry", 120_000, null, 40, [120_000, 125_000]),
+  open(218, "Turquoise silver ring, size 8", "Handmade ring with a natural turquoise stone set in sterling silver.", "jewelry", 180_000, null, DAY + 300, [180_000, 190_000, 200_000]),
+  soon(219, "Pearl strand necklace, 18 inch", "Freshwater pearls with a silver clasp, knotted between each pearl.", "jewelry", 400_000, 500_000, 3 * 60),
+  done(220, "Vintage brooch, enamel flower", "Enamel flower brooch with a secure pin back. Cheerful colors, no chips.", "jewelry", 90_000, [90_000, 95_000, 110_000]),
+  // music
+  open(221, "Acoustic guitar, spruce top", "Dreadnought guitar with a spruce top and mahogany back. New strings, gig bag included.", "music", 1_500_000, 1_800_000, 6 * 60, [1_500_000, 1_550_000, 1_600_000]),
+  open(222, "Vinyl record collection, 40 LPs", "Jazz and soul LPs in clean sleeves, played on a good deck. Sold as one lot.", "music", 700_000, null, DAY + 90, [700_000, 720_000]),
+  soon(223, "Studio headphones, closed back", "Over-ear monitoring headphones with a coiled cable and spare pads.", "music", 350_000, null, 2 * DAY),
+  done(224, "Brass trumpet with case", "Student trumpet, valves oiled, includes mouthpiece and hard case.", "music", 800_000, [800_000, 850_000, 900_000]),
+  // furniture
+  open(225, "Teak writing desk, two drawers", "Mid-century desk with tapered legs and two dovetailed drawers. Oiled finish.", "furniture", 2_500_000, 3_200_000, 2 * DAY + 400, [2_500_000, 2_600_000]),
+  open(226, "Rattan bookshelf, five shelves", "Tall bookshelf with a sturdy rattan weave, ideal for a reading corner.", "furniture", 900_000, null, 7 * 60, [900_000, 950_000, 1_000_000]),
+  soon(227, "Leather armchair, cognac", "Deep-seated armchair in soft cognac leather, minor patina on the arms.", "furniture", 1_800_000, 2_400_000, 5 * 60),
+  done(228, "Wooden bar stool pair", "Two oak bar stools with footrests. Solid, no wobble.", "furniture", 400_000, [400_000, 430_000, 480_000]),
+  // books
+  open(229, "Illustrated atlas, 1960s edition", "Large-format atlas with fold-out maps. Spine is firm, maps are bright.", "books", 300_000, null, 12 * 60, [300_000]),
+  open(230, "Poetry collection, signed copy", "Hardcover poetry collection signed by the author, with dust jacket.", "books", 250_000, 300_000, 2 * DAY, [250_000, 260_000, 275_000]),
+  done(231, "Cookbook set, regional cuisines", "Six hardcover cookbooks with photographs, lightly used.", "books", 200_000, [200_000, 215_000]),
+  // art
+  open(232, "Oil painting, harbour at dusk", "Original oil on canvas, 50 x 70 cm, signed bottom right. Ready to hang.", "art", 1_200_000, 1_500_000, 28 * 60, [1_200_000, 1_300_000]),
+  open(233, "Linocut print, edition of 30", "Hand-pulled linocut, numbered and signed, on cream paper. Unframed.", "art", 150_000, null, 8 * 60, [150_000, 155_000, 165_000]),
+  soon(234, "Bronze bird sculpture", "Small cast bronze of a heron on a marble base, about 25 cm tall.", "art", 900_000, 1_100_000, DAY),
+  // electronics
+  open(235, "Portable record player, bluetooth", "Suitcase turntable with built-in speakers and bluetooth, tested.", "electronics", 450_000, null, 4 * 60 + 15, [450_000, 470_000]),
+  open(236, "Mechanical keyboard, tenkeyless", "Hot-swap board with tactile switches and PBT keycaps. Cable included.", "electronics", 400_000, null, DAY + 600, [400_000, 410_000, 430_000]),
+  soon(237, "E-reader, 6 inch, backlit", "Compact e-reader with warm light and a protective case. Battery lasts weeks.", "electronics", 350_000, null, 6 * 60),
+  done(238, "Bookshelf speakers, pair", "Two-way bookshelf speakers with a warm sound. Grilles included.", "electronics", 600_000, [600_000, 650_000, 700_000, 720_000]),
+];
+
+function buildCatalogue(items: CatalogueItem[], now: number): { auctions: Auction[]; bids: MockBid[] } {
   const auctions: Auction[] = [];
   const bids: MockBid[] = [];
-  for (const item of catalogue) {
+  for (const item of items) {
     const opens = item.opensIn === null ? null : now + item.opensIn * MIN;
     const closes = item.closesIn === null ? null : now + item.closesIn * MIN;
     let seq = 0;
@@ -229,6 +275,33 @@ export function seedState(now = Date.now()): MockState {
       images: [],
     });
   }
+  return { auctions, bids };
+}
+
+/** Adds any catalogue listing a stored (older) state doesn't have yet. Never touches existing ones. */
+export function topUpCatalogue(state: MockState, now = Date.now()): MockState {
+  const have = new Set(state.auctions.map((a) => a.auction_id));
+  const missing = [...catalogue, ...moreCatalogue].filter((i) => !have.has(i.id));
+  if (missing.length === 0) return state;
+  const added = buildCatalogue(missing, now);
+  state.auctions.push(...added.auctions);
+  state.bids.push(...added.bids);
+  return state;
+}
+
+export function seedState(now = Date.now()): MockState {
+  const created = iso(now - 30 * 24 * 60 * MIN);
+  const users: MockUser[] = [
+    user(ids.admin, "admin@zeo.local", "Dev Admin", "ADMIN", "NOT_SUBMITTED", created),
+    user(ids.seller, "seller@zeo.local", "Verified Seller", "USER", "VERIFIED", created),
+    user(ids.unverified, "unverified@zeo.local", "Unverified Seller", "USER", "NOT_SUBMITTED", created),
+    user(ids.buyer1, "buyer1@zeo.local", "Buyer One", "USER", "NOT_SUBMITTED", created),
+    user(ids.buyer2, "buyer2@zeo.local", "Buyer Two", "USER", "NOT_SUBMITTED", created),
+    user(ids.pending, "pending@zeo.local", "Pending Seller", "USER", "UNDER_REVIEW", created),
+    ...ids.bots.map((id, i) => user(id, `bot${i + 1}@zeo.local`, `Simulated bidder ${i + 1}`, "USER", "NOT_SUBMITTED", created)),
+  ];
+
+  const { auctions, bids } = buildCatalogue([...catalogue, ...moreCatalogue], now);
 
   // Synthetic Aadhaar summaries: invented names, never a real person's data.
   const aadhaar = (name: string, at: number, last4: string) => ({

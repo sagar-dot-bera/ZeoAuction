@@ -98,7 +98,7 @@ export function VerifyEmailPage() {
           </div>
           <Link
             to="/login"
-            className="inline-flex items-center gap-2 rounded-xl bg-midnight px-5 py-2.5 text-sm font-semibold text-brand hover:opacity-90"
+            className="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-brand-on hover:opacity-90"
           >
             Go to log in <ArrowRight className="size-4" />
           </Link>

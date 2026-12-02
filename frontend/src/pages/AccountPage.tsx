@@ -40,7 +40,7 @@ export function AccountPage() {
 
       <div className="mt-8 grid gap-6 md:grid-cols-[260px_minmax(0,1fr)]">
         <Card className="h-fit p-6 text-center">
-          <span className="mx-auto grid size-20 place-items-center rounded-full bg-gradient-to-br from-brand to-gold font-display text-2xl font-bold text-white ring-4 ring-brand-soft">
+          <span className="mx-auto grid size-20 place-items-center rounded-full bg-brand font-display text-2xl font-bold text-brand-on ring-4 ring-brand-soft">
             {initials(user.display_name)}
           </span>
           <p className="mt-5 font-display text-xl font-semibold">{user.display_name}</p>
@@ -91,7 +91,7 @@ export function AccountPage() {
             <CardHeader
               title={
                 <div className="flex items-center gap-2">
-                  <Sparkles className="size-4 text-brand" />
+                  <Sparkles className="size-4 text-brand-ink" />
                   <span>Favorite Categories & Recommendations</span>
                 </div>
               }

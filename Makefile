@@ -19,6 +19,7 @@ logs:          ## Follow logs of every service
 
 seed:          ## Load development fixtures (idempotent)
 	docker compose exec -T postgres psql -U postgres -d zeoauction -v ON_ERROR_STOP=1 -f /seed/dev-seed.sql
+	docker compose exec -T postgres psql -U postgres -d zeoauction -v ON_ERROR_STOP=1 -f /seed/demo-catalog.sql
 
 verify-db: seed ## Prove schema guarantees: ownership, append-only, single terminal row
 	docker compose exec -T postgres psql -U postgres -d zeoauction -f /verify/verify-guards.sql

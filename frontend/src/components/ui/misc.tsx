@@ -47,8 +47,8 @@ export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?:
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        {eyebrow && <p className="eyebrow mb-2">{eyebrow}</p>}
-        <h1 className="text-[36px] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-[52px]">{title}</h1>
+        {eyebrow && <p className="mb-3 inline-block -rotate-1 bg-[rgb(var(--accent))] px-2.5 py-1 text-[13px] font-bold uppercase tracking-wider text-night">{eyebrow}</p>}
+        <h1 className="text-[40px] font-bold uppercase leading-[0.98] tracking-[-0.03em] sm:text-[64px]">{title}</h1>
         {description && <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-ink-muted">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}

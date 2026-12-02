@@ -20,7 +20,7 @@ export function BidHistory({ bids, currency }: { bids: BidPage; currency: string
     );
   }
   return (
-    <ol className="divide-y divide-line overflow-hidden rounded-3xl border border-line bg-surface shadow-card">
+    <ol className="divide-y divide-line/50 overflow-hidden rounded-3xl bg-surface">
       {bids.items.map((bid, index) => (
         <li key={bid.bid_id} className={cn("flex items-center gap-4 px-5 py-3.5", index === 0 && "bg-brand-soft/50")}>
           <span className="tnum w-14 shrink-0 font-mono text-xs text-ink-faint" title="Server order">#{String(bid.server_seq).padStart(4, "0")}</span>

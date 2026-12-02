@@ -62,11 +62,11 @@ function Cover({ id, category, className, size = "md", priority = false, src, al
     <div
       className={cn("relative isolate overflow-hidden bg-surface-2", className)}
       style={{
-        background: `radial-gradient(120% 90% at ${x}% ${y}%, hsl(${a} 32% 58% / .9), transparent 60%),
-                     radial-gradient(90% 90% at ${100 - x}% ${100 - y}%, hsl(${b} 28% 46% / .85), transparent 65%),
-                     linear-gradient(135deg, hsl(${a} 25% 26%), hsl(${b} 22% 18%))`,
+        backgroundColor: `hsl(${a} 22% 24%)`,
       }}
     >
+      <span aria-hidden className="absolute rounded-full" style={{ width: "70%", aspectRatio: "1", left: `${x - 35}%`, top: `${y - 30}%`, backgroundColor: `hsl(${b} 30% 40% / .55)` }} />
+      <span aria-hidden className="absolute rotate-12 rounded-3xl" style={{ width: "42%", aspectRatio: "1", right: `${-8 + (s % 10)}%`, bottom: "-14%", backgroundColor: `hsl(${a} 30% 60% / .35)` }} />
       {state !== "loaded" && (
         <div aria-hidden>
           <Icon
